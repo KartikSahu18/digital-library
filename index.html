@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Library – Asset Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="brand">
+      <span class="logo">📚</span>
+      <div>
+        <h1>Digital Library</h1>
+        <p>Institution Digital Asset Management System</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="openForm()">+ Add Asset</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== STATS ===== -->
+    <section class="stats">
+      <div class="stat-card"><h3 id="statTotal">0</h3><p>Total Assets</p></div>
+      <div class="stat-card"><h3 id="statBooks">0</h3><p>Books</p></div>
+      <div class="stat-card"><h3 id="statMedia">0</h3><p>Media Files</p></div>
+      <div class="stat-card"><h3 id="statCategories">0</h3><p>Categories</p></div>
+    </section>
+
+    <!-- ===== SEARCH & FILTERS ===== -->
+    <section class="toolbar">
+      <input type="text" id="searchBox" placeholder="🔍 Search by title, author or tag..." oninput="renderAssets()">
+
+      <select id="filterType" onchange="renderAssets()">
+        <option value="">All Types</option>
+        <option>Book</option>
+        <option>Journal</option>
+        <option>Thesis</option>
+        <option>Document</option>
+        <option>Image</option>
+        <option>Video</option>
+        <option>Audio</option>
+      </select>
+
+      <select id="filterCategory" onchange="renderAssets()">
+        <option value="">All Categories</option>
+      </select>
+
+      <select id="sortBy" onchange="renderAssets()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="title">Title (A–Z)</option>
+        <option value="year">Publication Year</option>
+      </select>
+
+      <div class="view-toggle">
+        <button id="gridBtn" class="active" onclick="setView('grid')" title="Grid view">▦</button>
+        <button id="listBtn" onclick="setView('list')" title="List view">☰</button>
+      </div>
+    </section>
+
+    <p id="resultCount" class="result-count"></p>
+
+    <!-- ===== ASSET GRID ===== -->
+    <section id="assetGrid" class="asset-grid"></section>
+
+    <!-- ===== DATA TOOLS ===== -->
+    <section class="data-tools">
+      <h4>Data Backup</h4>
+      <p>Your data is saved in this browser. Export it to keep a backup or move it to another computer.</p>
+      <button class="btn" onclick="exportData()">⬇ Export Data</button>
+      <label class="btn">
+        ⬆ Import Data
+        <input type="file" accept=".json" onchange="importData(event)" hidden>
+      </label>
+      <button class="btn btn-danger" onclick="resetData()">↺ Reset to Sample Data</button>
+    </section>
+  </main>
+
+  <footer class="footer">Digital Library DAM · Frontend Demo</footer>
+
+  <!-- ===== ADD / EDIT MODAL ===== -->
+  <div id="formModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="formTitle">Add New Asset</h2>
+        <button class="close" onclick="closeModal('formModal')">×</button>
+      </div>
+
+      <form id="assetForm" onsubmit="saveAsset(event)">
+        <input type="hidden" id="assetId">
+
+        <label>Title *</label>
+        <input type="text" id="title" required>
+
+        <div class="row">
+          <div>
+            <label>Type *</label>
+            <select id="type" required>
+              <option>Book</option>
+              <option>Journal</option>
+              <option>Thesis</option>
+              <option>Document</option>
+              <option>Image</option>
+              <option>Video</option>
+              <option>Audio</option>
+            </select>
+          </div>
+          <div>
+            <label>Category *</label>
+            <input type="text" id="category" list="categoryList" placeholder="e.g. Science" required>
+            <datalist id="categoryList"></datalist>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Author / Creator</label>
+            <input type="text" id="author">
+          </div>
+          <div>
+            <label>Year</label>
+            <input type="number" id="year" min="1000" max="2100">
+          </div>
+        </div>
+
+        <label>Tags (comma separated)</label>
+        <input type="text" id="tags" placeholder="physics, research, 2024">
+
+        <label>Description</label>
+        <textarea id="description" rows="3"></textarea>
+
+        <label>External Link (URL)</label>
+        <input type="url" id="link" placeholder="https://...">
+
+        <label>Upload File <small>(optional, max 1 MB)</small></label>
+        <input type="file" id="fileInput">
+        <p id="fileNote" class="note"></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn" onclick="closeModal('formModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== VIEW DETAILS MODAL ===== -->
+  <div id="viewModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Asset Details</h2>
+        <button class="close" onclick="closeModal('viewModal')">×</button>
+      </div>
+      <div id="viewContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
